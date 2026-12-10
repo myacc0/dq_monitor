@@ -1,0 +1,19 @@
+CREATE TABLE UMIDA_ORG_STRUCTURE_CIVIL_CONTRACTS (
+    ID                  VARCHAR(36)   NOT NULL,  -- HR id договора; продление = новый договор с новым ID
+    EMPLOYEE_ID         VARCHAR(36),             -- исполнитель: строка в UMIDA_ORG_STRUCTURE_EMPLOYEES (тот же HR ID, что у штатных)
+    SUBDIVISION_ID      VARCHAR(36),             -- подразделение, за которым закреплён договор (права как у штатных)
+    CONTRACT_NUMBER     VARCHAR(100),            -- номер договора
+    CONTRACT_DATE       DATE,                    -- дата подписания, только для информации
+    SUBJECT             VARCHAR(1000),           -- предмет договора
+    START_DATE          DATE          NOT NULL,  -- начало действия
+    END_DATE            DATE          NOT NULL,  -- плановое окончание по договору, включительно; не перезаписывается
+    TERMINATION_DATE    DATE,                    -- досрочное расторжение, последний день доступа (включительно)
+    TERMINATION_REASON  VARCHAR(1000),           -- причина досрочного расторжения
+    CONSTRAINT PK_UMIDA_ORG_STRUCTURE_CIVIL_CONTRACTS PRIMARY KEY (ID)
+);
+
+
+Как это работает:
+- Договор действует, если START_DATE <= сегодня AND END_DATE >= сегодня AND (TERMINATION_DATE IS NULL OR TERMINATION_DATE >= сегодня). Последний день договора доступ ещё есть.
+- У работника, который есть только по ГПХ, поля EMPLOYEES.HIRE_DATE и DISMISSAL_DATE пустые. DWH не должен заполнять их из договоров: HIRE_DATE IS NOT NULL означает, что человек в штате.
+- Досрочное расторжение DWH передаёт отдельно, в TERMINATION_DATE. END_DATE никогда не перезаписывается. 
