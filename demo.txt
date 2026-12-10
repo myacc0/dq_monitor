@@ -14,6 +14,10 @@ CREATE TABLE UMIDA_ORG_STRUCTURE_CIVIL_CONTRACTS (
 
 
 Как это работает:
+- ГПХ-работник хранится как обычная строка в UMIDA_ORG_STRUCTURE_EMPLOYEES: тот же HR ID, есть AD-аккаунт. HIRE_DATE и DISMISSAL_DATE у него пустые.
+- Новая таблица UMIDA_ORG_STRUCTURE_CIVIL_CONTRACTS с полями ID (HR id договора), EMPLOYEE_ID, SUBDIVISION_ID, номер и дата договора, SUBJECT, START_DATE, END_DATE (NOT NULL, последний день включительно), TERMINATION_DATE и TERMINATION_REASON. Загружается из DWH через TableSynchronizer.
+- Договор действует, если start ≤ сегодня ≤ end и при этом termination пуст или ≥ сегодня. Продление оформляется новым договором с новым ID.
+- Права по подразделению такие же, как у штатных. Руководителем ГПХ-работник не бывает.
 - Договор действует, если START_DATE <= сегодня AND END_DATE >= сегодня AND (TERMINATION_DATE IS NULL OR TERMINATION_DATE >= сегодня). Последний день договора доступ ещё есть.
 - У работника, который есть только по ГПХ, поля EMPLOYEES.HIRE_DATE и DISMISSAL_DATE пустые. DWH не должен заполнять их из договоров: HIRE_DATE IS NOT NULL означает, что человек в штате.
 - Досрочное расторжение DWH передаёт отдельно, в TERMINATION_DATE. END_DATE никогда не перезаписывается. 
